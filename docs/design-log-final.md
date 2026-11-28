@@ -9,6 +9,38 @@
 ## 1. LRU cache: why get and put are O(1)
 <!-- List every pointer change in (a) a get() hit on a middle node and
      (b) a put() that evicts. Then argue O(1). -->
+### a get() hit on a middle node
+```
+1 - node->prev->next = node->next
+2 - node->next->prev = node->prev
+3 - node->next       = head
+4 - head->prev       = node
+5 - head             = node
+6 - node->prev       = nullptr
+```
+6 pointer changes
+
+### a put() that evicts
+```
+1 - tail->prev->next = nullptr
+2 - tail             = tail->prev
+    map erase old tail's key; delete old tail
+3 - newNode->next    = head
+4 - head->prev       = newNode
+5 - head             = newNode
+6 - newNode->prev    = nullptr
+    newNode added to map
+```
+6 pointer changes
+
+### why  it's O(1)
+get and put uses map_ hash table (finds, inserts, erases), which takes 
+on average O(1) time. this is faster than traditional array look up, iterating
+through the array, which can take up to O(N) time. with that in mind, the list
+would update on average O(1) time as it uses the map_ hash table as well to spot
+an existing node, and then carry on a fixed amount of pointer changes that don't
+change with different sized caches.
+
 
 ## 2. Heap and top_k
 <!-- Why is top_k O(n log k)? One measurement against a full sort. -->
