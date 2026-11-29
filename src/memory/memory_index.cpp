@@ -7,14 +7,58 @@ MemoryIndex::~MemoryIndex() {
     (void)root_;
 }
 
+/**
+ * Function: insert()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Descrption: insert new node unless it already exists
+ */
 bool MemoryIndex::insert(MemoryRecord rec) {
-    // TODO: walk down from root_ (smaller ids left, larger right). Equal id:
-    // return false and change nothing. Otherwise attach a new Node where the
-    // walk fell off the tree, ++count_, return true.
-    // Clue: memory ids arrive as 1, 2, 3, ..., so the tree is one long right
-    // spine. A loop handles 5,000 nodes easily; so does recursion.
-    (void)rec;
-    return false;
+    // empty tree
+    if (root_ == nullptr){
+        root_ = new Node{rec};
+        root_->left = nullptr;
+        root_->right = nullptr;
+    }
+    // tree with nodes
+    else {
+        Node* currNode = root_;         // node to be inspected
+
+        // go down the tree
+        while (currNode != nullptr) {
+            // matches another node 
+            if (rec.id == currNode->rec.id){
+                return false;
+            }
+            // inspect left side
+            if (rec.id < currNode->rec.id) {
+                // end of subtree
+                if (currNode->left == nullptr) {
+                    currNode->left = new Node{rec};
+                    break;
+                } 
+                // enter left subtree
+                else {
+                    currNode = currNode->left;
+                }
+            }
+            // inspect right side
+            else {
+                // end of subtree
+                if (currNode->right == nullptr) {
+                    currNode->right = new Node{rec};
+                    break;
+                }
+                // enter right subtree
+                else {
+                    currNode = currNode->right;
+                }
+            }
+        }
+    }
+    count_++;       // node added
+    return true;
 }
 
 const MemoryRecord* MemoryIndex::find(std::uint64_t id) const {
