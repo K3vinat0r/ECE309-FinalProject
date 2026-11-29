@@ -23,36 +23,36 @@ bool MemoryIndex::insert(MemoryRecord rec) {
     }
     // tree with nodes
     else {
-        Node* currNode = root_;         // node to be inspected
+        Node* currentNode = root_;         // node to be inspected
 
         // go down the tree
-        while (currNode != nullptr) {
+        while (currentNode != nullptr) {
             // matches another node 
-            if (rec.id == currNode->rec.id){
+            if (rec.id == currentNode->rec.id){
                 return false;
             }
             // inspect left side
-            if (rec.id < currNode->rec.id) {
+            if (rec.id < currentNode->rec.id) {
                 // end of subtree
-                if (currNode->left == nullptr) {
-                    currNode->left = new Node{rec};
+                if (currentNode->left == nullptr) {
+                    currentNode->left = new Node{rec};
                     break;
                 } 
                 // enter left subtree
                 else {
-                    currNode = currNode->left;
+                    currentNode = currentNode->left;
                 }
             }
             // inspect right side
             else {
                 // end of subtree
-                if (currNode->right == nullptr) {
-                    currNode->right = new Node{rec};
+                if (currentNode->right == nullptr) {
+                    currentNode->right = new Node{rec};
                     break;
                 }
                 // enter right subtree
                 else {
-                    currNode = currNode->right;
+                    currentNode = currentNode->right;
                 }
             }
         }
@@ -61,10 +61,33 @@ bool MemoryIndex::insert(MemoryRecord rec) {
     return true;
 }
 
+/**
+ * Function: find()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Description: search for the node in the tree
+ */
 const MemoryRecord* MemoryIndex::find(std::uint64_t id) const {
-    // TODO
-    (void)id;
-    return nullptr;
+    Node* currentNode = root_;  // node to be inspected
+
+    // node didn't reach null
+    while (currentNode != nullptr) {
+        // node found
+        if (currentNode->rec.id == id) {
+            return &currentNode->rec;
+        }
+        // enter left subtree
+        else if(id < currentNode->rec.id){
+            currentNode = currentNode->left;
+        }
+        // enter right subtree
+        else{
+            currentNode = currentNode->right;
+        }
+    }
+
+    return nullptr;             // node not found
 }
 
 bool MemoryIndex::remove(std::uint64_t id) {
