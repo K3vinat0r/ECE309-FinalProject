@@ -90,6 +90,15 @@ private:
      */
     static std::size_t heightOf(const Node* node);
 
+    /**
+     * Function: inOrder()
+     * 
+     * Author: Kevin Aroche Rios
+     * Date: November 28, 2026
+     * Description: 
+     */
+    static void inOrder(const Node* node, const std::function<void(const MemoryRecord&)>& fn);
+
     Node*       root_ = nullptr;
     std::size_t count_ = 0;
 };

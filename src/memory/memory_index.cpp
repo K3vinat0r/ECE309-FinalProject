@@ -115,9 +115,16 @@ std::size_t MemoryIndex::height() const {
     return heightOf(root_);
 }
 
+/**
+ * Function: for_each_in_order()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Description: runs fn on every node of a tree, for each in order
+ *              from smallest to largest
+ */
 void MemoryIndex::for_each_in_order(const std::function<void(const MemoryRecord&)>& fn) const {
-    // TODO: left subtree, then fn(node->rec), then right subtree.
-    (void)fn;
+    inOrder(root_, fn);
 }
 
 void MemoryIndex::clear() {
@@ -151,5 +158,29 @@ std::size_t MemoryIndex::heightOf(const Node* node) {
     // right subtree is longer
     else {
         return rightHeight + 1;
+    }
+}
+
+/**
+ * Function: inOrder()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Description: visits every node in a tree from smallest to largest
+ */
+void MemoryIndex::inOrder(const Node* node, const std::function<void(const MemoryRecord&)>& fn) {
+    // empty tree
+    if (node == nullptr) return;
+
+    // left subtree
+    if (node->left != nullptr){
+        inOrder(node->left, fn);
+    }
+
+    fn(node->rec);      // this node
+
+    // right subtree
+    if (node->right != nullptr) {
+        inOrder(node->right, fn);
     }
 }
