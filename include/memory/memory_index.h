@@ -81,6 +81,15 @@ private:
         Node*        right = nullptr;
     };
 
+    /**
+     * Function: heightOf()
+     * 
+     * Author: Kevin Aroche Rios
+     * Date: November 28, 2026
+     * Description: 
+     */
+    static std::size_t heightOf(const Node* node);
+
     Node*       root_ = nullptr;
     std::size_t count_ = 0;
 };

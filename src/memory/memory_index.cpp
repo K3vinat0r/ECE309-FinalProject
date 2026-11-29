@@ -104,9 +104,15 @@ bool MemoryIndex::remove(std::uint64_t id) {
 
 std::size_t MemoryIndex::size() const noexcept { return count_; }
 
+/**
+ * Function: height()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Description: returns height of the tree from the root
+ */
 std::size_t MemoryIndex::height() const {
-    // TODO: empty tree = 0, one node = 1, otherwise 1 + the taller child.
-    return 0;
+    return heightOf(root_);
 }
 
 void MemoryIndex::for_each_in_order(const std::function<void(const MemoryRecord&)>& fn) const {
@@ -118,4 +124,32 @@ void MemoryIndex::clear() {
     // TODO
     // Clue: after freeing the nodes, set root_ = nullptr and count_ = 0, or
     // the destructor frees them a second time.
+}
+
+/**
+ * Function: heightOf()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Description: counts the nodes of each subtree to
+ *              to find the highest path at a given node
+ */
+std::size_t MemoryIndex::heightOf(const Node* node) {
+    // empty tree
+    if (node == nullptr) {
+        return 0;
+    }
+
+    // take height on both sides of the tree
+    std::size_t leftHeight = heightOf(node->left);
+    std::size_t rightHeight = heightOf(node->right);
+
+    // left subtree is longer
+    if (leftHeight > rightHeight) {
+        return leftHeight + 1;
+    }
+    // right subtree is longer
+    else {
+        return rightHeight + 1;
+    }
 }
