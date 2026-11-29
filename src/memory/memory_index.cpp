@@ -2,9 +2,15 @@
 
 #include "memory/memory_index.h"
 
+/**
+ * Function: ~MemoryIndex()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: frees/destroys entire tree from the root
+ */
 MemoryIndex::~MemoryIndex() {
-    // TODO: free every node (post-order: both children before the node).
-    (void)root_;
+    destroy(root_);
 }
 
 /**
@@ -127,10 +133,17 @@ void MemoryIndex::for_each_in_order(const std::function<void(const MemoryRecord&
     inOrder(root_, fn);
 }
 
+/**
+ * Function: clear()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: empties the tree, leaving it null
+ */
 void MemoryIndex::clear() {
-    // TODO
-    // Clue: after freeing the nodes, set root_ = nullptr and count_ = 0, or
-    // the destructor frees them a second time.
+    destroy(root_);     
+    root_ = nullptr;    // root still exists, but now is null
+    count_ = 0;         // node count is now zero
 }
 
 /**
@@ -183,4 +196,28 @@ void MemoryIndex::inOrder(const Node* node, const std::function<void(const Memor
     if (node->right != nullptr) {
         inOrder(node->right, fn);
     }
+}
+
+/**
+ * Function: destroy()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 28, 2026
+ * Description: deletes all nodes in a tree
+ */
+void MemoryIndex::destroy(Node* node) {
+    // reached end
+    if (node == nullptr) return;
+
+    // go into left subtree to destroy
+    if (node->left != nullptr){
+        destroy(node->left);
+    }
+
+    // go into right subtree to destroy
+    if (node->right != nullptr){
+        destroy(node->right);
+    }
+
+    delete node;        // delete current node
 }

@@ -86,7 +86,7 @@ private:
      * 
      * Author: Kevin Aroche Rios
      * Date: November 28, 2026
-     * Description: 
+     * Description: prototype
      */
     static std::size_t heightOf(const Node* node);
 
@@ -95,9 +95,18 @@ private:
      * 
      * Author: Kevin Aroche Rios
      * Date: November 28, 2026
-     * Description: 
+     * Description: prototype
      */
     static void inOrder(const Node* node, const std::function<void(const MemoryRecord&)>& fn);
+
+    /**
+     * Function: destroy()
+     * 
+     * Author: Kevin Aroche Rios
+     * Date: November 28, 2026
+     * Description: prototype
+     */
+    static void destroy(Node* node);
 
     Node*       root_ = nullptr;
     std::size_t count_ = 0;
