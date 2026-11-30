@@ -52,6 +52,8 @@ std::sort() = 8.087 ms
 <!-- Your printed heights for ids 1..1000 inserted in order vs. shuffled.
      Why do sequential ids degenerate the tree, what does it do to find(),
      and what would fix it? -->
+sorted ids height: 1000
+random ids height: 23
 
 ## 4. Three colors in DFS
 <!-- Why gray and black must be different. Give a small graph where a
