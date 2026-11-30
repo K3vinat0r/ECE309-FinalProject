@@ -385,4 +385,24 @@ TEST(bst_removeAllCases) {
     CHECK(tree.find(15) != nullptr);
 }
 
+/**
+ * File Tested: memory_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: checks the height of the binaru tree
+ */
+TEST (bst_heightOfTree) {
+    MemoryIndex tree;
+
+    // binary tree
+    tree.insert(MemoryRecord{9, "a"});
+    tree.insert(MemoryRecord{5, "b"});
+    tree.insert(MemoryRecord{15, "c"});
+    tree.insert(MemoryRecord{1, "d"});
+    tree.insert(MemoryRecord{7, "e"});
+
+    CHECK_EQ(tree.height(), std::size_t{3});    // height is 3
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
