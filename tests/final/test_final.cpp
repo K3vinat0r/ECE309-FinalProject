@@ -460,4 +460,30 @@ TEST (bst_sortInOrder) {
     CHECK_EQ(sortedIDs, (std::vector<std::uint64_t>{1, 5, 7, 9, 15}));  // nodes are visited in order
 }
 
+/**
+ * File Tested: memory_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: prints height of trees with sorted nodes
+ *              and scrambled/random nodes
+ */
+TEST (bst_printTreesHeight) {
+    MemoryIndex sortedTree;
+    MemoryIndex randomTree;
+
+    // sorted tree w/ height 1000
+    for (std::uint64_t id = 1; id <= 1000; id++) {
+        sortedTree.insert(MemoryRecord{id, "a"});
+    }
+    // random tree w/ same 1000 ids but in random order
+    while (randomTree.size() < 1000) {
+        std::uint64_t id = std::rand() % 1000 + 1;
+        randomTree.insert(MemoryRecord{id, "a"});
+    }
+
+    std::printf("sorted ids height: %zu\n", sortedTree.height());
+    std::printf("random ids height: %zu\n", randomTree.height());
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
