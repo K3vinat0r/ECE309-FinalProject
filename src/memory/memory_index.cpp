@@ -104,8 +104,36 @@ bool MemoryIndex::remove(std::uint64_t id) {
     // Clue: --count_ exactly once per successful remove. Counting inside
     // the helper AND here double-counts the two-children case.
     // Clue: when the removed node is the root, root_ itself must change.
-    (void)id;
-    return false;
+
+    Node* currentNode = root_;      // node to track
+    Node* parentNode = nullptr;     // parent node to update links
+
+    // iterate through each node in the tree
+    while (currentNode != nullptr){
+        // node found
+        if (currentNode->rec.id == id){
+            // search for which case to use
+            if (!removeCase1(parentNode, currentNode)){
+                if (!removeCase2(parentNode, currentNode)){
+                    removeCase3(parentNode, currentNode);
+                }
+            }
+            delete currentNode;     // free node
+            count_--;               // remove from node count
+            return true;            // node removed
+        }
+        // node not found yet; enter left subtree
+        else if (id < currentNode->rec.id){
+            parentNode = currentNode;
+            currentNode = currentNode->left;
+        }
+        // node not found yet; enter right subtree
+        else {
+            parentNode = currentNode;
+            currentNode = currentNode->right;
+        }
+    }
+    return false;                   // node not found
 }
 
 std::size_t MemoryIndex::size() const noexcept { return count_; }
@@ -220,4 +248,113 @@ void MemoryIndex::destroy(Node* node) {
     }
 
     delete node;        // delete current node
+}
+
+/**
+ * Function: removeCase1()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: remove a node with no children
+ */
+bool MemoryIndex::removeCase1(Node* parentNode, Node* currentNode){
+    // node is a leaf
+    if ((currentNode->left == nullptr) && (currentNode->right == nullptr)) {
+        // node is the root
+        if (parentNode == nullptr) {
+            root_ = nullptr;
+        }
+        // node is in parent's left subtree
+        else if (parentNode->left == currentNode) {
+            parentNode->left = nullptr;
+        }
+        // node is in parent's right subtree
+        else {
+            parentNode->right = nullptr;
+        }
+        return true;    // case 1 applied
+    }
+    return false;       // case 1 doesn't apply
+}
+
+ /**
+ * Function: removeCase2()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: remove a node with 1 child
+ */
+bool MemoryIndex::removeCase2(Node* parentNode, Node* currentNode){
+    // node with a left child
+    if ((currentNode->left != nullptr) && (currentNode->right == nullptr)){
+        // node is the root
+        if (parentNode == nullptr) {
+            root_ = currentNode->left;
+        }
+        // node is in left subtree of parent
+        else if (parentNode->left == currentNode) {
+            parentNode->left = currentNode->left;
+        }
+        // node is in right subtree of parent
+        else {
+            parentNode->right = currentNode->left;
+        }
+        return true;    // case 2 applied
+    }
+    // node with a right child
+    else if ((currentNode->left == nullptr) && (currentNode->right != nullptr)){
+        // node is the root
+        if (parentNode == nullptr) {
+            root_ = currentNode->right;
+        }
+        // node is in left subtree of parent
+        else if (parentNode->left == currentNode) {
+            parentNode->left = currentNode->right;
+        }
+        // node is in right subtree of parent
+        else {
+            parentNode->right = currentNode->right;
+        }
+        return true;    // case 2 applied
+    }
+    return false;       // case 2 doesn't apply
+}
+
+ /**
+ * Function: removeCase3()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: remove a node with 2 children
+ */
+void MemoryIndex::removeCase3(Node* parentNode, Node* currentNode){
+    Node* succNode = currentNode->right;    // successor
+    Node* prevNode = currentNode;           // previous node
+
+    // find leftmost node of right subtree
+    while (succNode->left != nullptr){
+        prevNode = succNode;
+        succNode = succNode->left;
+    }
+    // remove successor node
+    if (!removeCase1(prevNode, succNode)){
+        removeCase2(prevNode, succNode);
+    }
+
+    // replace current node with successor node
+    succNode->left = currentNode->left;
+    succNode->right = currentNode->right;
+
+    // node is the root
+    if (parentNode == nullptr){
+        root_ = succNode;
+    }
+    // node is in left subtree of parent
+    else if (parentNode->left == currentNode){
+        parentNode->left = succNode;
+    }
+    // node is in right subtree of parent
+    else {
+        parentNode->right = succNode;
+    }
 }

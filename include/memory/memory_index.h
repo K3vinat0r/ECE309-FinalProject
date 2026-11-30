@@ -108,6 +108,33 @@ private:
      */
     static void destroy(Node* node);
 
+    /**
+     * Function: removeCase1()
+     * 
+     * Author: Kevin Aroche Rios
+     * Date: November 28, 2026
+     * Description: prototype
+     */
+    bool removeCase1(Node* parentNode, Node* currentNode);
+
+    /**
+     * Function: removeCase2()
+     * 
+     * Author: Kevin Aroche Rios
+     * Date: November 28, 2026
+     * Description: prototype
+     */
+    bool removeCase2(Node* parentNode, Node* currentNode);
+
+    /**
+     * Function: removeCase3()
+     * 
+     * Author: Kevin Aroche Rios
+     * Date: November 28, 2026
+     * Description: prototype
+     */
+    void removeCase3(Node* parentNode, Node* currentNode);
+
     Node*       root_ = nullptr;
     std::size_t count_ = 0;
 };
