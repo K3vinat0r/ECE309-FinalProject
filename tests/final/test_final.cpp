@@ -405,4 +405,28 @@ TEST (bst_heightOfTree) {
     CHECK_EQ(tree.height(), std::size_t{3});    // height is 3
 }
 
+/**
+ * File Tested: memory_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: checks for duplicate nodes in the binaru tree
+ */
+TEST (bst_rejectDuplicate) {
+    MemoryIndex tree;
+
+    // binary tree
+    tree.insert(MemoryRecord{9, "a"});
+    tree.insert(MemoryRecord{5, "b"});
+    tree.insert(MemoryRecord{15, "c"});
+    tree.insert(MemoryRecord{1, "d"});
+    tree.insert(MemoryRecord{7, "e"});
+
+    MemoryRecord duplicate{9, "f"};                     // duplicate
+    
+    CHECK(!tree.insert(duplicate));                     // reject insert
+    CHECK_EQ(tree.find(9)->text, std::string("a"));     // text is untouched
+    CHECK_EQ(tree.size(), std::size_t{5});              // size is untouched
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
