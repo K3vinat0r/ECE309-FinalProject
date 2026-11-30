@@ -423,10 +423,41 @@ TEST (bst_rejectDuplicate) {
     tree.insert(MemoryRecord{7, "e"});
 
     MemoryRecord duplicate{9, "f"};                     // duplicate
-    
+
     CHECK(!tree.insert(duplicate));                     // reject insert
     CHECK_EQ(tree.find(9)->text, std::string("a"));     // text is untouched
     CHECK_EQ(tree.size(), std::size_t{5});              // size is untouched
+}
+
+/**
+ * File Tested: memory_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: check to see if binary tree is visited from
+ *              smallest to largest node
+ */
+TEST (bst_sortInOrder) {
+    MemoryIndex tree;
+
+    // binary tree
+    tree.insert(MemoryRecord{9, "a"});
+    tree.insert(MemoryRecord{5, "b"});
+    tree.insert(MemoryRecord{15, "c"});
+    tree.insert(MemoryRecord{1, "d"});
+    tree.insert(MemoryRecord{7, "e"});
+
+    std::vector<std::uint64_t> sortedIDs;                               // holds nodes sorted in order
+
+    // adds a node's id to the list
+    auto storeID = [&sortedIDs](const MemoryRecord& rec) {
+        sortedIDs.push_back(rec.id);
+    };
+
+    // run storeID on every node from smallest to largest
+    tree.for_each_in_order(storeID);
+
+    CHECK_EQ(sortedIDs, (std::vector<std::uint64_t>{1, 5, 7, 9, 15}));  // nodes are visited in order
 }
 
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
