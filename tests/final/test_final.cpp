@@ -356,4 +356,33 @@ TEST (lru_eraseHeadMiddleTail) {
     CHECK_EQ(cache.keys_mru_to_lru(), (std::vector<std::string>{"A", "L", "G"}));
 }
 
+/**
+ * File Tested: memory_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: November 29, 2026
+ * Description: test if remove() removes a leaf, a node w/ 1 child
+ *              and a node w/ 2 children properly
+ */
+TEST(bst_removeAllCases) {
+    MemoryIndex tree;
+
+    // binary tree
+    tree.insert(MemoryRecord{9, "a"});
+    tree.insert(MemoryRecord{5, "b"});
+    tree.insert(MemoryRecord{15, "c"});
+    tree.insert(MemoryRecord{1, "d"});
+    tree.insert(MemoryRecord{7, "e"});
+
+    CHECK(tree.remove(7));  // removes leaf
+    CHECK(tree.remove(5));  // removes node w/ 1 child
+    CHECK(tree.remove(9));  // removes node w/ 2 children
+
+    CHECK(tree.find(7) == nullptr);     // removed
+    CHECK(tree.find(5) == nullptr);
+    CHECK(tree.find(9) == nullptr);
+    CHECK(tree.find(1) != nullptr);     // remaining
+    CHECK(tree.find(15) != nullptr);
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
