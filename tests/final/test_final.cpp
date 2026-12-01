@@ -486,4 +486,29 @@ TEST (bst_printTreesHeight) {
     std::printf("random ids height: %zu\n", randomTree.height());
 }
 
+/**
+ * File Tested: context_builder.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 1, 2026
+ * Description: checks pinned item survives
+ */
+TEST (ctx_pinnedItemsSurvives) {
+    // from example
+    std::vector<ContextItem> items{
+        {Role::System, 10, false},     // 0  protected
+        {Role::User, 10, false},       // 1
+        {Role::Assistant, 10, false},  // 2  dropped 2nd (oldest assistant)
+        {Role::Tool, 10, false},       // 3  dropped 1st
+        {Role::Assistant, 10, false},  // 4
+        {Role::Tool, 10, true},        // 5  pinned
+        {Role::User, 10, false},       // 6  recent: protected
+        {Role::Assistant, 10, false}}; // 7  recent: protected
+
+    ContextPlan plan = select_context(items, 60, 2);                    // keep last 2 (6 & 7), budget is 60 tokens
+
+    CHECK_EQ(plan.keep, (std::vector<std::size_t>{0, 1, 4, 5, 6, 7}));  // check pinned item make the kept list
+    CHECK(!plan.over_budget);                                           // still in budget
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
