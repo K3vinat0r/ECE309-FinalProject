@@ -5,23 +5,57 @@
 
 ContextPlan select_context(const std::vector<ContextItem>& items,
                            std::size_t budget, std::size_t keep_recent) {
-    // TODO: total the tokens; if they fit, keep everything. Otherwise push
-    // every unprotected item onto a MinHeap keyed on (drop_rank(role), index)
-    // and pop/drop until the total fits or the heap is empty.
-    //
-    // Clues:
-    //  * Heap entries:  MinHeap<std::pair<int, std::size_t>> heap;
-    //    std::pair compares .first, then .second, which is exactly
-    //    "lowest rank first, then oldest first".
-    //  * "The last keep_recent items" start at index items.size() - keep_recent,
-    //    but these are unsigned: if keep_recent > items.size() that
-    //    subtraction wraps around to a huge number. Handle that case first.
-    //  * A vector<bool> keep(items.size(), true) makes the final pass easy:
-    //    collect the indices still marked true, in ascending order.
-    //  * total_tokens is the sum of the KEPT items; over_budget is
-    //    total_tokens > budget.
-    (void)items;
-    (void)budget;
-    (void)keep_recent;
-    return {};
+    MinHeap<std::pair<int, std::size_t>> heap;
+    std::size_t totalTokens = 0;                // sum of tokens
+    std::size_t firstRecentIndex = 0;           // start index of "the last keep_recent items"
+    std::vector<bool> keep(items.size(), true); // messages that are kept (false is not)
+    ContextPlan plan;
+
+    // take sum of tokens from items
+    for (std::size_t i = 0; i < items.size(); i++) {
+        totalTokens += items[i].tokens;
+    }
+
+    // index stays 0 unless size is larger than keep_recent
+    if (items.size() > keep_recent) {
+        firstRecentIndex = items.size() - keep_recent;
+    }
+
+    // keep everything if under budgert
+    if (totalTokens <= budget) {
+        for (std::size_t i = 0; i < items.size(); i++) {
+            plan.keep.push_back(i);
+        }
+        plan.total_tokens = totalTokens;
+        return plan;
+    }
+    // else, push unprotected items onto the heap
+    else {
+        for (std::size_t i = 0; i < firstRecentIndex; i++) {
+            if (items[i].role != Role::System && !items[i].pinned) {
+                heap.push({drop_rank(items[i].role), i});
+            }
+        }
+    }
+
+    // messages dropped until the total fits or the heap is empty 
+    while (totalTokens > budget && !heap.empty()) {
+        std::size_t dropOldest = heap.top().second; // message to be dropped (oldest)
+        heap.pop();
+        keep[dropOldest] = false;
+        totalTokens -= items[dropOldest].tokens;
+    }
+
+    // find which tokens are kept and count them
+    for (std::size_t i = 0; i < items.size(); i++) {
+        // kept token found
+        if (keep[i] == true) {
+            plan.keep.push_back(i);
+            plan.total_tokens += items[i].tokens;
+        }
+    }
+
+    plan.over_budget = plan.total_tokens > budget;  // true if >, false if <=
+
+    return plan;
 }
