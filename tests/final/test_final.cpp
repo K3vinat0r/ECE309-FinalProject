@@ -511,4 +511,29 @@ TEST (ctx_pinnedItemsSurvives) {
     CHECK(!plan.over_budget);                                           // still in budget
 }
 
+/**
+ * File Tested: context_builder.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 1, 2026
+ * Description: checks that over budget works
+ */
+TEST (ctx_overBudget) {
+    std::vector<ContextItem> items{
+        {Role::System, 10, false},      // 0  protected
+        {Role::User, 10, false},        // 1  dropped
+        {Role::Assistant, 10, false},   // 2  dropped
+        {Role::Tool, 10, false},        // 3  dropped
+        {Role::Assistant, 10, false},   // 4  dropped
+        {Role::Tool, 10, false},        // 5  dropped
+        {Role::User, 10, false},        // 6  recent: protected
+        {Role::Assistant, 10, false}};  // 7  recent: protected
+
+    ContextPlan plan = select_context(items, 20, 2);            // low token budget (20 tokens)
+
+    CHECK_EQ(plan.keep, (std::vector<std::size_t>{0, 6, 7}));   // 0, 6 & 7 protected
+    CHECK_EQ(plan.total_tokens, std::size_t{30});               // total token count: 30
+    CHECK(plan.over_budget);                                    // 30 > 20, so it's over budget
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
