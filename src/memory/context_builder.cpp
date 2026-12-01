@@ -3,6 +3,13 @@
 #include "memory/context_builder.h"
 #include "util/min_heap.h"
 
+/**
+ * Function: select_context()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 1, 2026
+ * Description: maintains token budget by removing messages
+ */
 ContextPlan select_context(const std::vector<ContextItem>& items,
                            std::size_t budget, std::size_t keep_recent) {
     MinHeap<std::pair<int, std::size_t>> heap;
