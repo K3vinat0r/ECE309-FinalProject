@@ -15,7 +15,7 @@ AllowlistPolicy::AllowlistPolicy(const std::vector<std::string>& programs)
     : programs_(programs.begin(), programs.end()) {}
 
 /**
- * Function: evaluate()
+ * Function: AllowlistPolicy::evaluate()
  * 
  * Author: Kevin Aroche Rios
  * Date: December 2, 2026
@@ -36,7 +36,7 @@ ArgumentPatternPolicy::ArgumentPatternPolicy(std::vector<std::string> patterns)
     : patterns_(std::move(patterns)) {}
 
 /**
- * Function: evaluate()
+ * Function: ArgumentPatternPolicy::evaluate()
  * 
  * Author: Kevin Aroche Rios
  * Date: December 2, 2026
