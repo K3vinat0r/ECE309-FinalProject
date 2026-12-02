@@ -35,14 +35,29 @@ Decision AllowlistPolicy::evaluate(const CommandRequest& req) {
 ArgumentPatternPolicy::ArgumentPatternPolicy(std::vector<std::string> patterns)
     : patterns_(std::move(patterns)) {}
 
+/**
+ * Function: evaluate()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: detect and deny blocked patterns
+ */
 Decision ArgumentPatternPolicy::evaluate(const CommandRequest& req) {
-    // TODO: search req.command_line() for each pattern.
-    // Clue: std::string::find returns std::string::npos when it finds
-    // nothing, NOT 0 or false. "if (line.find(p))" is true for almost
-    // everything. Compare with npos.
-    // Clue: skip empty patterns: every string "contains" the empty string.
-    (void)req;
-    return Decision::deny("not implemented", name());
+    std::string line = req.command_line();      
+
+    // check through all patterns
+    for (std::size_t i = 0; i < patterns_.size(); i++) {
+        // skip over empty patterns
+        if (patterns_[i].empty()) {
+            continue;
+        }
+        // pattern is found
+        if (line.find(patterns_[i]) != std::string::npos) {
+            return Decision::deny("blocked pattern found", name());
+        }
+    }
+    // no patterns were found
+    return Decision::allow("no blocked patterns were found", name());
 }
 
 ConfirmPolicy::ConfirmPolicy(const std::vector<std::string>& programs) {
