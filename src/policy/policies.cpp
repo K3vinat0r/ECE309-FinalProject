@@ -92,22 +92,40 @@ Decision ConfirmPolicy::evaluate(const CommandRequest& req) {
 RateLimitPolicy::RateLimitPolicy(std::size_t max_commands, double window_seconds, const Clock& clock)
     : max_(max_commands), window_(window_seconds), clock_(clock) {}
 
+/**
+ * Function: RateLimitPolicy::evaluate()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: fix the time window and check if commands
+ *              being sent are within the max limit
+ */
 Decision RateLimitPolicy::evaluate(const CommandRequest& req) {
-    // TODO: drop timestamps that left the window, then decide.
-    // Clues, in order:
-    //  1. now = clock_.now_seconds().
-    //  2. While the queue is NOT empty and its front timestamp has left the
-    //     window, pop it. A timestamp s is still INSIDE when now - s < window_,
-    //     so it has left when now - s >= window_ (exactly window_ seconds old
-    //     counts as gone). Calling front() on an empty queue is undefined
-    //     behavior (UBSan says "misaligned address"): check empty() first.
-    //  3. If the queue already holds max_ timestamps: Deny, and do NOT push.
-    //  4. Otherwise push(now) and Allow. Only allowed requests are recorded.
-    (void)req;
-    (void)max_;
-    (void)window_;
-    (void)clock_;
-    return Decision::deny("not implemented", name());
+    (void) req;                         // wasn't used
+
+    double now = clock_.now_seconds();  // current time
+
+    // while queue is NOT empty; loops until oldest time is within the window
+    while (!times_.empty()) {
+        // oldest time has left the time window
+        if (now - times_.front() >= window_) {
+            times_.pop();
+        }
+        // oldest time is or now within the time window
+        else{
+            break;
+        }
+    }
+
+    // too many commands
+    if (times_.size() >= max_) {
+        return Decision::deny("denied: too many commands", name());
+    }
+    // within max limit
+    else {
+        times_.push(now);
+        return Decision::allow("approved: commands are pushed", name());
+    }
 }
 
 std::size_t RateLimitPolicy::tracked() const noexcept { return times_.size(); }
