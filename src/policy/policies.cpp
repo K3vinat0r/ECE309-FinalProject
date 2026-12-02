@@ -5,7 +5,7 @@
 #include <utility>
 
 /**
- * Function: AllowlistPolicy()
+ * Function: AllowlistPolicy::AllowlistPolicy()
  * 
  * Author: Kevin Aroche Rios
  * Date: December 2, 2026
@@ -60,10 +60,15 @@ Decision ArgumentPatternPolicy::evaluate(const CommandRequest& req) {
     return Decision::allow("no blocked patterns were found", name());
 }
 
-ConfirmPolicy::ConfirmPolicy(const std::vector<std::string>& programs) {
-    // TODO
-    (void)programs;
-}
+/**
+ * Function: ConfirmPolicy::ConfirmPolicy()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: saves the programs that need to be confirmed
+ */
+ConfirmPolicy::ConfirmPolicy(const std::vector<std::string>& programs)
+    : programs_(programs.begin(), programs.end()) {}
 
 Decision ConfirmPolicy::evaluate(const CommandRequest& req) {
     // TODO: Decision::ask(...) for listed programs, Decision::allow(...) otherwise.
