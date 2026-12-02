@@ -14,15 +14,22 @@
 AllowlistPolicy::AllowlistPolicy(const std::vector<std::string>& programs)
     : programs_(programs.begin(), programs.end()) {}
 
+/**
+ * Function: evaluate()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: checks if the programs are on the allowed list
+ */
 Decision AllowlistPolicy::evaluate(const CommandRequest& req) {
-    // TODO
-    // Clue: test membership with  programs_.count(x) > 0  or
-    // programs_.find(x) != programs_.end().  (contains() is C++20; this
-    // project is C++17.)  Build results with Decision::allow(reason, name())
-    // and Decision::deny(reason, name()). Any non-empty reason is fine;
-    // naming the program ("'rm' is not on the allowlist") helps the user.
-    (void)req;
-    return Decision::deny("not implemented", name());
+    // program is found in the allowed list before going past the end
+    if (programs_.find(req.program) != programs_.end()) {
+        return Decision::allow("program is allowed", name());
+    }
+    // program was not found in the allowed list
+    else {
+        return Decision::deny("program is NOT allowed", name());
+    }
 }
 
 ArgumentPatternPolicy::ArgumentPatternPolicy(std::vector<std::string> patterns)
