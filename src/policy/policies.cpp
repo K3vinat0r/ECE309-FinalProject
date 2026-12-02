@@ -70,10 +70,23 @@ Decision ArgumentPatternPolicy::evaluate(const CommandRequest& req) {
 ConfirmPolicy::ConfirmPolicy(const std::vector<std::string>& programs)
     : programs_(programs.begin(), programs.end()) {}
 
+/**
+ * Function: ConfirmPolicy::evaluate()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: search for programs needing confirmation
+ */
 Decision ConfirmPolicy::evaluate(const CommandRequest& req) {
-    // TODO: Decision::ask(...) for listed programs, Decision::allow(...) otherwise.
-    (void)req;
-    return Decision::deny("not implemented", name());
+    // search through programs for one requested for confirmation
+    for (auto it = programs_.begin(); it != programs_.end(); it++) {
+        // requested program was found
+        if (*it == req.program) {
+            return Decision::ask("program needs confirmation", name());
+        }
+    }
+    // no programs found needing confirmation
+    return Decision::allow("programs are clear", name());
 }
 
 RateLimitPolicy::RateLimitPolicy(std::size_t max_commands, double window_seconds, const Clock& clock)
