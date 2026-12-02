@@ -4,12 +4,15 @@
 
 #include <utility>
 
-AllowlistPolicy::AllowlistPolicy(const std::vector<std::string>& programs) {
-    // TODO: copy the names into programs_ (an std::unordered_set).
-    // Clue: sets use insert(x), not push_back(x). One-liner: in the member
-    // initializer list,  programs_(programs.begin(), programs.end()).
-    (void)programs;
-}
+/**
+ * Function: AllowlistPolicy()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: saves the programs given into a list
+ */
+AllowlistPolicy::AllowlistPolicy(const std::vector<std::string>& programs)
+    : programs_(programs.begin(), programs.end()) {}
 
 Decision AllowlistPolicy::evaluate(const CommandRequest& req) {
     // TODO
