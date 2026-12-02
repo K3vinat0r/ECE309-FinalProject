@@ -4,13 +4,23 @@
 
 #include <utility>
 
+/**
+ * Function: PolicyChain::add()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: add the given policy to the chain unless it is empty
+ */
 bool PolicyChain::add(std::unique_ptr<Policy> child) {
-    // TODO
-    // Clue: a unique_ptr cannot be copied. Check for nullptr first, then
-    // children_.push_back(std::move(child)). Plain push_back(child) gives a
-    // long error mentioning "use of deleted function unique_ptr(const unique_ptr&)".
-    (void)child;
-    return false;
+    // child is null
+    if (child == nullptr) {
+        return false;
+    }
+    // child is not null
+    else {
+        children_.push_back(std::move(child));
+        return true;
+    }
 }
 
 std::size_t PolicyChain::size() const noexcept { return children_.size(); }
