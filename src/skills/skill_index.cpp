@@ -12,18 +12,35 @@ void SkillIndex::add(std::size_t doc_id, std::string_view text) {
     (void)text;
 }
 
+/**
+ * Function: postings()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: returns the list of document ids that have a word,
+ *              or nullptr if no document has it
+ */
 const std::vector<std::size_t>* SkillIndex::postings(std::string_view word) const {
-    // TODO
-    // Clue: the map's keys are std::string, so find(word) with a
-    // string_view does not compile in C++17: use find(std::string(word)).
-    // Return the address of the vector inside the map (&it->second).
-    (void)word;
-    return nullptr;
+    auto it = postings_.find(std::string(word));        // the map's keys are strings, so word is converted
+    // the word was found in the index
+    if (it != postings_.end()) {
+        return &it->second;                             // address of the list inside the map
+    }
+    // no document has the word
+    else {
+        return nullptr;
+    }
 }
 
+/**
+ * Function: word_count()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: returns how many different words have been added
+ */
 std::size_t SkillIndex::word_count() const noexcept {
-    // TODO
-    return 0;
+    return postings_.size();
 }
 
 std::vector<std::size_t> SkillIndex::search(std::string_view query, std::size_t k) const {
