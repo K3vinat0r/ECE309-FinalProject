@@ -668,4 +668,31 @@ TEST (graph_cycleMessages) {
     CHECK_EQ(bigError, std::string("cycle: a -> b -> c -> a"));     // path from a, then a again
 }
 
+/**
+ * File Tested: dep_graph.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: test the exact message when a skill requires one that doesn't
+ *              exist, and when the starting skill isn't in the graph
+ */
+TEST (graph_missingRequirement) {
+    // a -> b -> ghost (never added)
+    DepGraph graph;
+    graph.add_node("a");
+    graph.add_node("b");
+    graph.add_edge("a", "b");
+    graph.add_edge("b", "ghost");
+
+    std::vector<std::string> order;
+    std::string error;
+    bool ok = graph.order_from("a", &order, &error);
+    CHECK(ok == false);                                         // a missing skill means no load order
+    CHECK(error == "missing: ghost (required by b)");           // b asked for it, not a
+
+    bool ok2 = graph.order_from("zzz", &order, &error);         // zzz is not in the graph
+    CHECK(!ok2);
+    CHECK_EQ(error, std::string("unknown: zzz"));
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
