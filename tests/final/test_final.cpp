@@ -695,4 +695,34 @@ TEST (graph_missingRequirement) {
     CHECK_EQ(error, std::string("unknown: zzz"));
 }
 
+/**
+ * File Tested: dep_graph.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: test that dependents are sorted by distance, and then by name
+ */
+TEST (graph_dependentsOrder) {
+    DepGraph graph;
+    graph.add_node("a");
+    graph.add_node("b");
+    graph.add_node("c");
+    graph.add_node("d");
+    graph.add_node("e");
+    graph.add_node("f");
+    graph.add_edge("b", "a");
+    graph.add_edge("c", "a");
+    graph.add_edge("f", "b");                                   // without the sort f would come before d and e
+    graph.add_edge("d", "c");
+    graph.add_edge("e", "c");
+
+    std::vector<std::string> result = graph.dependents("a");    // everything that needs a
+    REQUIRE(result.size() == 5);                                // b, c, d, e, f
+    CHECK(result[0] == "b");
+    CHECK(result[1] == "c");
+    CHECK(result[2] == "d");
+    CHECK(result[3] == "e");
+    CHECK(result[4] == "f");
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
