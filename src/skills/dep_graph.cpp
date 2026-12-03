@@ -21,11 +21,30 @@ bool DepGraph::add_node(const std::string& name) {
     }
 }
 
+/**
+ * Function: add_edge()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: adds an edge from "from" to "to" unless "from"
+ *              doesn't exist or the edge already exists
+ */
 bool DepGraph::add_edge(const std::string& from, const std::string& to) {
-    // TODO
-    (void)from;
-    (void)to;
-    return false;
+    // "from" node does not exist
+    if (requires_.find(from) == requires_.end()) {
+        return false;
+    }
+    // iterate through each node that's associated or has an edge with "from"
+    for (std::size_t i = 0; i < requires_[from].size(); i++) {
+        // edge already exists between from and to
+        if (requires_[from][i] == to) {
+            return false;
+        }
+    }
+    // edge doesnt exist, so add edge
+    requires_[from].push_back(to);
+    required_by_[to].push_back(from);
+    return true;
 }
 
 bool DepGraph::has_node(const std::string& name) const {
