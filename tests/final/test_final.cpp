@@ -605,5 +605,31 @@ TEST (pol_nestedChain) {
     CHECK_EQ(result.policy, std::string("allowlist"));      // the denial came from the allowlist policy in the inner chain
 }
 
+/**
+ * File Tested: dep_graph.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: checks a chain loads in order, and starting in the middle
+ *              leaves out the skills above it
+ */
+TEST (graph_chainOrder) {
+    DepGraph graph;
+    for (const char* n : {"a", "b", "c", "d"}) graph.add_node(n);   // d is not connected to anything
+    graph.add_edge("a", "b");                                       // a requires b
+    graph.add_edge("b", "c");                                       // b requires c
+
+    std::vector<std::string> fromA;                                 // load order starting at a
+    std::vector<std::string> fromB;                                 // load order starting at b
+    std::string error;
+
+    // both orders are found without an error
+    REQUIRE(graph.order_from("a", &fromA, &error));
+    REQUIRE(graph.order_from("b", &fromB, &error));
+
+    // each skill comes after its requirements, and d is left out of both
+    CHECK_EQ(fromA, (std::vector<std::string>{"c", "b", "a"}));
+    CHECK_EQ(fromB, (std::vector<std::string>{"c", "b"}));          // a is left out since b doesn't need it
+}
 
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
