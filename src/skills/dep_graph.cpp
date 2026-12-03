@@ -65,9 +65,15 @@ bool DepGraph::has_node(const std::string& name) const {
     }
 }
 
+/**
+ * Function: node_count()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: counts how many nodes are in the graph
+ */
 std::size_t DepGraph::node_count() const noexcept {
-    // TODO
-    return 0;
+    return requires_.size();        // count = size
 }
 
 const std::vector<std::string>& DepGraph::requirements(const std::string& name) const {
