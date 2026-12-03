@@ -632,4 +632,40 @@ TEST (graph_chainOrder) {
     CHECK_EQ(fromB, (std::vector<std::string>{"c", "b"}));          // a is left out since b doesn't need it
 }
 
+/**
+ * File Tested: dep_graph.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: test the cycle message when a node requires itself
+ *              and when 3 nodes loop back to a
+ */
+TEST (graph_cycleMessages) {
+    // a needs a
+    DepGraph selfLoop;
+    selfLoop.add_node("a");
+    selfLoop.add_edge("a", "a");
+
+    // a -> b -> c -> a
+    DepGraph bigLoop;
+    bigLoop.add_node("a");
+    bigLoop.add_node("b");
+    bigLoop.add_node("c");
+    bigLoop.add_edge("a", "b");
+    bigLoop.add_edge("b", "c");
+    bigLoop.add_edge("c", "a");
+
+    std::vector<std::string> order;
+    std::string selfError;
+    std::string bigError;
+    bool selfOk = selfLoop.order_from("a", &order, &selfError);
+    bool bigOk = bigLoop.order_from("a", &order, &bigError);        // message starts at whatever node we start from
+
+    // both should fail w/ a cycle
+    CHECK(!selfOk);
+    CHECK_EQ(selfError, std::string("cycle: a -> a"));              // path is only a, then a again
+    CHECK(!bigOk);
+    CHECK_EQ(bigError, std::string("cycle: a -> b -> c -> a"));     // path from a, then a again
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
