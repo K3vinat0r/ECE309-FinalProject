@@ -1,6 +1,9 @@
 // src/skills/dep_graph.cpp — YOU IMPLEMENT. Spec §6.2.
 
 #include "skills/dep_graph.h"
+#include <algorithm>
+#include <queue>
+#include <unordered_set>
 
 /**
  * Function: add_node()
@@ -118,18 +121,50 @@ bool DepGraph::order_from(const std::string& root, std::vector<std::string>* out
     return dfs(root, color, path, out, error);          // continue to dfs() helper function
 }
 
+/**
+ * Function: dependents()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: lists every skill that needs a node, directly or through
+ *              other skills. closest ones come first, and ones at the same
+ *              distance are in alphabetical order
+ */
 std::vector<std::string> DepGraph::dependents(const std::string& name) const {
-    // TODO: BFS over the reversed edges.
-    // Clues:
-    //  * Mark `name` itself as seen before you start, so a cycle can't add
-    //    it to the result.
-    //  * The order is by (distance, name). Easiest: sort each BFS level
-    //    alphabetically before appending it. Sorting the whole result by
-    //    name alone loses the nearest-first order.
-    //  * std::queue<std::pair<std::string, int>> (node, distance) works, or
-    //    process one level (a vector) at a time.
-    (void)name;
-    return {};
+    std::queue<std::pair<std::string, int>> frontier;       // (node, distance)
+    std::unordered_set<std::string> discovered;
+    std::vector<std::pair<int, std::string>> found;         // (distance, node) for sorting
+
+    discovered.insert(name);                                // so a cycle can't add name itself
+    frontier.push({name, 0});
+
+    // keep checking until the queue is empty
+    while (!frontier.empty()) {
+        std::pair<std::string, int> n = frontier.front();
+        frontier.pop();
+
+        auto it = required_by_.find(n.first);
+        // something requires n
+        if (it != required_by_.end()) {
+            // for each j that requires n
+            for (const std::string& j : it->second) {
+                // first time seeing j
+                if (discovered.find(j) == discovered.end()) {
+                    frontier.push({j, n.second + 1});
+                    discovered.insert(j);
+                    found.push_back({n.second + 1, j});
+                }
+            }
+        }
+    }
+    std::sort(found.begin(), found.end());                  // nearest first, then alphabetical
+
+    std::vector<std::string> result;
+    // keep just the names
+    for (const auto& f : found) {
+        result.push_back(f.second);
+    }
+    return result;
 }
 
 /**
