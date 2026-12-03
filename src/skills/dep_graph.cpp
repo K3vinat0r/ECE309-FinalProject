@@ -94,26 +94,28 @@ const std::vector<std::string>& DepGraph::requirements(const std::string& name) 
     return kNone;                                       // not found, so return an empty list
 }
 
+/**
+ * Function: order_from()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: gives the order to load a node and everything it requires,
+ *              each after its requirements. fails with an error if the node
+ *              is unknown, a requirement is missing, or there is a cycle
+ */
 bool DepGraph::order_from(const std::string& root, std::vector<std::string>* out,
                           std::string* error) const {
-    // TODO: DFS with three colors (white / gray = on the current path /
-    // black = finished). Spec §6.2 gives the exact error strings, and
-    // Appendix D traces the diamond.
-    // Clues:
-    //  * Keep a vector<string> path of the gray nodes: push_back when a node
-    //    turns gray, pop_back when it turns black. When an edge reaches a
-    //    gray node x, the cycle is the part of path from x to the end, then
-    //    x again. Check yourself with a>b, a>c, c>a: the answer is
-    //    "cycle: a -> c -> a" (b is already finished and must not appear).
-    //  * Append a node to *out when it turns BLACK (after its requirements),
-    //    never when it turns gray.
-    //  * Order of checks for each edge: missing node, then gray (cycle),
-    //    then white (visit). Black: skip, that is not a cycle.
-    //  * Separators are exactly " -> " (space, dash, greater-than, space).
-    (void)root;
-    (void)out;
-    *error = "not implemented";
-    return false;
+    std::unordered_map<std::string, int> color;         // state of the node: 0 white (not visited), 1 gray (visited, in progress), 2 black (complete)
+    std::vector<std::string> path;                      // for nodes in progress
+
+    // the root is not in the graph
+    if (!has_node(root)) {
+        *error = "unknown: " + root;
+        return false;
+    }
+
+    out->clear();                                       // empty the list of old entries
+    return dfs(root, color, path, out, error);          // continue to dfs() helper function
 }
 
 std::vector<std::string> DepGraph::dependents(const std::string& name) const {
@@ -128,4 +130,63 @@ std::vector<std::string> DepGraph::dependents(const std::string& name) const {
     //    process one level (a vector) at a time.
     (void)name;
     return {};
+}
+
+/**
+ * Function: dfs()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: goes as deep as it can through a node's requirements before
+ *              trying the next one. a node is marked in progress while its
+ *              requirements are being loaded, so reaching it again means a cycle.
+ *              each node goes into the load order once all its requirements are in
+ */
+bool DepGraph::dfs(const std::string& node, std::unordered_map<std::string, int>& color,
+        std::vector<std::string>& path, std::vector<std::string>* out,
+        std::string* error) const {
+    // the node doesn't exist in the graph
+    if (requires_.find(node) == requires_.end()) {
+        *error = "missing: " + node + " (required by " + path.back() + ")";
+        return false;
+    }
+    // gray, so it's a cycle
+    if (color[node] == 1) {
+        std::string message = "cycle: ";    // start of message
+        bool started = false;
+        // go through every node in the path
+        for (std::size_t i = 0; i < path.size(); i++) {
+            // the path started, and it's with the node given
+            if (path[i] == node) {
+                started = true;
+            }
+            // continue path after it started
+            if (started) {
+                message += path[i] + " -> ";
+            }
+        }
+        message += node;                    // completes cycle to the start node
+        
+        *error = message;                   // total output message
+        return false;
+    }
+    // white, so node wasn't visited yet
+    if (color[node] == 0) {
+        color[node] = 1;                    // gray, so now visited and in progress
+        path.push_back(node);               // part of path now
+
+        // go through each node requirement until one runs into an error
+        for (const std::string& adjV : requirements(node)) {
+            bool ok = dfs(adjV, color, path, out, error);
+            // an error occured
+            if (ok == false) {
+                return false;
+            }
+        }
+
+        path.pop_back();                    // node now leaves the path
+        color[node] = 2;                    // black, so all node's requirements were visited
+        out->push_back(node);               // node now added to the list
+    }
+    return true;
 }
