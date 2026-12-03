@@ -25,17 +25,40 @@ bool PolicyChain::add(std::unique_ptr<Policy> child) {
 
 std::size_t PolicyChain::size() const noexcept { return children_.size(); }
 
+/**
+ * Function: PolicyChain::evaluate()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: it checks if commands from policies are denied,
+ *              asked for, or allowed, in that order
+ */
 Decision PolicyChain::evaluate(const CommandRequest& req) {
-    // TODO
-    // Clues:
-    //  * Handle the empty chain before the loop (Deny, policy "chain").
-    //  * Loop with  for (const auto& child : children_)  (the & matters:
-    //    unique_ptr can't be copied) and call child->evaluate(req).
-    //  * Don't keep a "most restrictive so far" maximum: that returns the
-    //    LAST Ask. Instead: return a Deny the moment you see one; remember
-    //    only the FIRST Ask; after the loop return that Ask if there was one.
-    //  * The enum is nested: write Decision::Kind::Deny, not Deny or
-    //    Decision::Deny.
-    (void)req;
-    return Decision::deny("not implemented", name());
+    // empty chain is denied
+    if (children_.empty()) {
+        return Decision::deny("denied: empty chain", name());
+    }
+
+    Decision ask;
+    bool decisionMade = false;                          // decision wasn't made yet
+
+    // go through the policies
+    for (const auto& child : children_) {
+        Decision childDecision = child->evaluate(req);  // child's decision
+        // child's decision was to deny
+        if (childDecision.kind == Decision::Kind::Deny) {
+            return childDecision;
+        }
+        // does the child decision match the ask value
+        else if ((childDecision.kind == Decision::Kind::Ask) && (!decisionMade)) {
+            ask = childDecision;
+            decisionMade = true;                        // decision is now made
+        }
+    }
+
+    // return what decision was made/asked
+    if (decisionMade) { return ask; }
+
+    // no problems were found, so all policies went through
+    return Decision::allow("allowed: all policies went through", name());
 }
