@@ -76,13 +76,22 @@ std::size_t DepGraph::node_count() const noexcept {
     return requires_.size();        // count = size
 }
 
+/**
+ * Function: requirements()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: returns a list of requirements for a node in a graph
+ *              or an empty list if it is not in the graph
+ */
 const std::vector<std::string>& DepGraph::requirements(const std::string& name) const {
-    // TODO: return the stored list; for an unknown name return a reference
-    // to an empty vector that outlives the call (e.g. a function-local
-    // static const).
-    (void)name;
-    static const std::vector<std::string> kNone;
-    return kNone;
+    static const std::vector<std::string> kNone;        // empty list
+
+    // name is found as a graph node
+    if (requires_.find(name) != requires_.end()) {
+        return requires_.find(name)->second;            // return the stored list
+    }
+    return kNone;                                       // not found, so return an empty list
 }
 
 bool DepGraph::order_from(const std::string& root, std::vector<std::string>* out,
