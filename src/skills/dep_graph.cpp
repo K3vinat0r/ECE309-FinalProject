@@ -2,10 +2,23 @@
 
 #include "skills/dep_graph.h"
 
+/**
+ * Function: add_node()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: add node to the graph unless it already exists
+ */
 bool DepGraph::add_node(const std::string& name) {
-    // TODO
-    (void)name;
-    return false;
+    // the node was found before passing the end
+    if (requires_.find(name) != requires_.end()) {
+        return false;
+    }
+    // the node was not found; add it
+    else {
+        requires_[name] = std::vector<std::string>();
+        return true;
+    }
 }
 
 bool DepGraph::add_edge(const std::string& from, const std::string& to) {
