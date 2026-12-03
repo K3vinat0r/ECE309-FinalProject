@@ -536,4 +536,43 @@ TEST (ctx_overBudget) {
     CHECK(plan.over_budget);                                    // 30 > 20, so it's over budget
 }
 
+/**
+ * File Tested: policies.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: tests all policies (allowlist, argumentpattern, confirmpolicy)
+ *              with allow, deny, and ask cases
+ */
+TEST (pol_allPolicies) {
+    AllowlistPolicy list({"ls", "git", "echo"});        // list of allowed commands
+
+    CommandRequest allow;                               // command that is in the list
+    allow.program = "git";
+    CHECK(list.evaluate(allow).kind == Decision::Kind::Allow);
+    CommandRequest deny;                                // command that is not in the list
+    deny.program = "rm";
+    CHECK(list.evaluate(deny).kind == Decision::Kind::Deny);
+
+    ArgumentPatternPolicy patterns({";", "rm -rf"});    // list of blocked patterns
+
+    CommandRequest allow2;                              // command is not blocked
+    allow2.program = "cat";
+    allow2.args = {"a"};
+    CHECK(patterns.evaluate(allow2).kind == Decision::Kind::Allow);
+    CommandRequest deny2;                               // command is blocked
+    deny2.program = "rm";
+    deny2.args = {"-rf"};
+    CHECK(patterns.evaluate(deny2).kind == Decision::Kind::Deny);
+
+    ConfirmPolicy confirm({"ls", "git", "make"});       // list of programs that need confirmation
+
+    CommandRequest ask;                                 // program needs confirmation
+    ask.program = "git";
+    CHECK(confirm.evaluate(ask).kind == Decision::Kind::Ask);
+    CommandRequest allow3;                              // program doesn't need confirmation
+    allow3.program = "echo";
+    CHECK(confirm.evaluate(allow3).kind == Decision::Kind::Allow);
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
