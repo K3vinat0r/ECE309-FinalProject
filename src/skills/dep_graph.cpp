@@ -47,10 +47,22 @@ bool DepGraph::add_edge(const std::string& from, const std::string& to) {
     return true;
 }
 
+/**
+ * Function: has_node()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: finds if a graph has a node or not
+ */
 bool DepGraph::has_node(const std::string& name) const {
-    // TODO
-    (void)name;
-    return false;
+    // node was found
+    if (requires_.find(name) != requires_.end()) {
+        return true;
+    }
+    // node was not found
+    else {
+        return false;
+    }
 }
 
 std::size_t DepGraph::node_count() const noexcept {
