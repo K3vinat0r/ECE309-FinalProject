@@ -575,4 +575,35 @@ TEST (pol_allPolicies) {
     CHECK(confirm.evaluate(allow3).kind == Decision::Kind::Allow);
 }
 
+/**
+ * File Tested: policy_chain.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 2, 2026
+ * Description: checks that a deny from a chain inside another chain
+ *              keeps the name of the policy that denied it
+ */
+TEST (pol_nestedChain) {
+    std::vector<std::string> allowedPrograms = {"ls"};      // list of allowed programs for policy chain
+    std::vector<std::string> blockedPatterns = {";"};       // list of blocked patterns
+
+    // inner chain - points to a chain containing the list of allowed programs
+    auto inner = std::make_unique<PolicyChain>();
+    REQUIRE(inner->add(std::make_unique<AllowlistPolicy>(allowedPrograms)));
+
+    // outer chain - holds the list of blocked patterns, and then nests the list of allowed
+    //               programs pointed by the inner chain
+    PolicyChain outer;
+    REQUIRE(outer.add(std::make_unique<ArgumentPatternPolicy>(blockedPatterns)));
+    REQUIRE(outer.add(std::move(inner)));
+
+    CommandRequest blockedRequest;                          // holds a command not in list of allowed programs
+    blockedRequest.program = "git";
+
+    Decision result = outer.evaluate(blockedRequest);       // ask from policy chain (outer chain), then the list of allowed programs (inner chain)
+    CHECK(result.kind == Decision::Kind::Deny);             // result is denied
+    CHECK_EQ(result.policy, std::string("allowlist"));      // the denial came from the allowlist policy in the inner chain
+}
+
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }

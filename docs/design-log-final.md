@@ -74,3 +74,15 @@ random ids height: 23
      what does it NOT? (Hint: python3 is on the allowlist.) -->
 
 ## 7. What I would design differently
+### policychain::evaluate
+  when writing the test for nested chains (pol_nestedChain), i noticed
+  the policy name check is redundant. it checks for it a chain returns its own deny
+  "chain" but in my code for evaluate() it can't do that as it returns the child's decision
+```
+if (childDecision.kind == Decision::Kind::Deny) {
+     return childDecision;
+}
+```
+  i wouldn't change my code as i believe this is more accurate representation of what
+  is actually blocking the command. i would instead design the test differently to not have that
+  check and keep everything else to show that a deny from the inner chain can reach the caller
