@@ -725,4 +725,32 @@ TEST (graph_dependentsOrder) {
     CHECK(result[4] == "f");
 }
 
+/**
+ * File Tested: skill_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: test that a repeated word only lists its doc once,
+ *              and that searches that can't match return nothing
+ */
+TEST (index_postingsOncePerDoc) {
+    SkillIndex ix;
+    ix.add(0, "red red red blue");
+    ix.add(1, "blue green");
+
+    // red is in doc 0 three times but only listed once
+    REQUIRE(ix.postings("red") != nullptr);
+    CHECK_EQ(*ix.postings("red"), (std::vector<std::size_t>{0}));
+
+    // blue is in both docs
+    REQUIRE(ix.postings("blue") != nullptr);
+    CHECK_EQ(*ix.postings("blue"), (std::vector<std::size_t>{0, 1}));
+
+    // nothing should match
+    CHECK(ix.postings("missing") == nullptr);
+    CHECK(ix.search("", 5).empty());                // empty query
+    CHECK(ix.search("missing", 5).empty());         // no indexed word
+    CHECK(ix.search("red", 0).empty());             // k is 0
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
