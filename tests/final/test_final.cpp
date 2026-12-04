@@ -753,4 +753,69 @@ TEST (index_postingsOncePerDoc) {
     CHECK(ix.search("red", 0).empty());             // k is 0
 }
 
+/**
+ * File Tested: skill_index.cpp
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: prints how long a search takes with the index and with a linear scan
+ *              for 100, 1000, and 5000 documents, and checks both give the same results
+ */
+TEST (index_timings) {
+    int sizes[] = {100, 1000, 5000};                    // how many documents to try
+    std::vector<std::string> queries;
+    queries.push_back("w1 w2");
+    queries.push_back("w10 w20");
+    queries.push_back("w30 w40");
+    queries.push_back("w50 w60");
+
+    // try each number of documents
+    for (int size : sizes) {
+        std::vector<std::string> docs;
+        SkillIndex ix;
+
+        // make the documents out of 8 random words each
+        for (int i = 0; i < size; i++) {
+            std::string text = "";
+            // add the 8 random words to this document
+            for (int j = 0; j < 8; j++) {
+                int word = std::rand() % 200;
+                text = text + "w" + std::to_string(word) + " ";
+            }
+            docs.push_back(text);
+            ix.add(i, text);
+        }
+
+        auto start1 = std::chrono::steady_clock::now();
+        // search with the index, every query, 50 times
+        for (int r = 0; r < 50; r++) {
+            for (std::size_t q = 0; q < queries.size(); q++) {
+                std::vector<std::size_t> result = ix.search(queries[q], 5);
+                (void)result;
+            }
+        }
+        auto end1 = std::chrono::steady_clock::now();
+
+        auto start2 = std::chrono::steady_clock::now();
+        // search with the linear scan, every query, 50 times
+        for (int r = 0; r < 50; r++) {
+            for (std::size_t q = 0; q < queries.size(); q++) {
+                std::vector<std::size_t> result = linear_search(docs, queries[q], 5);
+                (void)result;
+            }
+        }
+        auto end2 = std::chrono::steady_clock::now();
+
+        // 200 is 50 rounds times 4 queries
+        double indexMs = std::chrono::duration<double, std::milli>(end1 - start1).count() / 200;
+        double linearMs = std::chrono::duration<double, std::milli>(end2 - start2).count() / 200;
+        std::printf("%d docs: index %f ms, linear %f ms per query\n", size, indexMs, linearMs);
+
+        // both ways should give the same results for every query
+        for (std::size_t q = 0; q < queries.size(); q++) {
+            CHECK_EQ(ix.search(queries[q], 5), linear_search(docs, queries[q], 5));
+        }
+    }
+}
+
 int main(int argc, char** argv) { return mt::run_all(argc, argv); }
