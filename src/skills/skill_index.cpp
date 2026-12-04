@@ -4,12 +4,24 @@
 #include "util/min_heap.h"
 #include "util/text.h"
 
+/**
+ * Function: add()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: adds the doc id to the list of each word in its text,
+ *              only once even if a word repeats
+ */
 void SkillIndex::add(std::size_t doc_id, std::string_view text) {
-    // TODO
-    // Clue: use unique_tokens(text), not tokenize(text): a word that appears
-    // twice in one document must post its doc_id only once.
-    (void)doc_id;
-    (void)text;
+    std::vector<std::string> words = unique_tokens(text);       // each word only once
+    // add doc_id to each word's list
+    for (std::size_t i = 0; i < words.size(); i++) {
+        // word is new, so start it w/ an empty list
+        if (postings_.find(words[i]) == postings_.end()) {
+            postings_[words[i]] = std::vector<std::size_t>();
+        }
+        postings_[words[i]].push_back(doc_id);
+    }
 }
 
 /**
