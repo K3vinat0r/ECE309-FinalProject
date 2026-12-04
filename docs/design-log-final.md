@@ -2,10 +2,6 @@
 **Author:** Kevin Aroche Rios · **P2 code used:** My own · **P3 code used:** My own
 **Tools used:** Claude: explained the different decisions of the four policies and how they behave together
 
-<!-- 700–1,000 words. An argument, not a diary: say what you decided, what
-     you rejected, and what evidence backs it up. Paste the numbers your
-     tests print. Delete these comments before submitting. -->
-
 ## 1. LRU cache: why get and put are O(1)
 
 ### A get() hit on a middle node
@@ -46,7 +42,7 @@ heap_topKTimings (release build, sanitizers off): 100k random numbers with k = 1
 top_k() = 0.086 ms
 std::sort() = 4.103 ms
 ```
-top_k only keeps a heap of the k best items so far, with the smallest of them on top. Each of the n items gets compared with the top, and if it's bigger it replaces it, which costs about log k. So the whole thing is about n * log k. Sorting everything is n * log n, and since k = 10 is way smaller than n = 100,000, top_k ended up about 48 times faster. The gap is bigger than n log n vs n log k alone would say, since most of the numbers are smaller than the top and get skipped after one compare, while sort has to move every number.
+top_k only keeps a heap of the k best items so far, with the smallest of them on top. Each of the n items gets compared with the top, and if it's bigger it replaces it, which costs about log k. So the whole thing is about n * log k. Sorting everything is n * log n, and since k = 10 is way smaller than n = 100,000, top_k ended up about 48 times faster. The gap is bigger than n log n vs n log k alone would say, since most of the numbers are smaller than the top and get skipped after one compare.
 
 ## 3. BST height
 
@@ -54,7 +50,7 @@ top_k only keeps a heap of the k best items so far, with the smallest of them on
 Sorted ids (1 to 1000 in order): height 1000
 Shuffled ids (1 to 1000 in random order): height 23
 ```
-When the ids come in order, every new id is bigger than everything in the tree, so it just goes to the right of the last node. Nothing ever goes left, so the tree ends up as a linked list and the height is n. That makes find() slow, because it has to go through the nodes one by one, up to 1000 steps here, instead of about log n. The shuffled tree is only 23 tall, so find takes at most 23 steps. The fix would be to balance the tree with AVL. It rotates after each insert and remove so the tree stays about log n tall, even if the ids come in order.
+When the ids come in order, every new id is bigger than everything in the tree, so it just goes to the right of the last node. Nothing ever goes left, so the tree ends up as a linked list and the height is n. That makes find() slow, because it has to go through the nodes one by one instead of about log n. The shuffled tree is only 23 tall, so find takes at most 23 steps. The fix would be to balance the tree with AVL. It rotates after each insert and remove so the tree stays about log n tall, even if the ids come in order.
 
 ## 4. Three colors in DFS
 
@@ -97,4 +93,4 @@ if (childDecision.kind == Decision::Kind::Deny) {
 ```
   I wouldn't change my code as I believe this is more accurate representation of what
   is actually blocking the command. I would instead design the test differently to not have that
-  check and keep everything else to show that a deny from the inner chain can reach the caller.
+  check to show that a deny from the inner chain can reach the caller.
