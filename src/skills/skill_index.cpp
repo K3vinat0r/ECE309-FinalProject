@@ -55,19 +55,47 @@ std::size_t SkillIndex::word_count() const noexcept {
     return postings_.size();
 }
 
+/**
+ * Function: search()
+ * 
+ * Author: Kevin Aroche Rios
+ * Date: December 3, 2026
+ * Description: finds up to k documents that have the query's words,
+ *              most matching words first, and the smaller doc id first on a tie
+ */
 std::vector<std::size_t> SkillIndex::search(std::string_view query, std::size_t k) const {
-    // TODO: score documents using only the posting lists of the query's
-    // words, then rank with top_k().
-    // Clues:
-    //  * Count with  std::unordered_map<std::size_t, std::size_t> score;
-    //    walking the posting list of each word of unique_tokens(query)
-    //    (a repeated query word counts once).
-    //  * Put (score, doc_id) pairs in a vector and call top_k with a
-    //    comparator meaning "a is WORSE than b": lower score is worse; with
-    //    equal scores the LARGER doc_id is worse.
-    //  * Don't copy the lambda in skill_index_linear.cpp: that one is a
-    //    std::sort order ("a comes first"), the opposite direction.
-    (void)query;
-    (void)k;
-    return {};
+    std::vector<std::string> words = unique_tokens(query);          // each query word only once
+    std::unordered_map<std::size_t, std::size_t> score;             // doc id -> how many query words it has
+
+    // go through each query word
+    for (std::size_t i = 0; i < words.size(); i++) {
+        const std::vector<std::size_t>* list = postings(words[i]);  // docs that have this word
+        // only words in the index have a list
+        if (list != nullptr) {
+            // each doc in the list gets 1 more point
+            for (std::size_t j = 0; j < list->size(); j++) {
+                score[(*list)[j]] += 1;
+            }
+        }
+    }
+
+    std::vector<std::pair<std::size_t, std::size_t>> items;         // (score, doc id)
+    // flip to (score, id) so top_k can rank them
+    for (auto it = score.begin(); it != score.end(); ++it) {
+        items.push_back(std::pair<std::size_t, std::size_t>(it->second, it->first));
+    }
+
+    // a is worse than b if it has a lower score, or the same score and a larger doc id
+    auto worse = [](const std::pair<std::size_t, std::size_t>& a,
+                    const std::pair<std::size_t, std::size_t>& b) {
+        return a.first < b.first || (a.first == b.first && a.second > b.second);
+    };
+    std::vector<std::pair<std::size_t, std::size_t>> best = top_k(items, k, worse);
+
+    std::vector<std::size_t> result;
+    // keep the doc ids
+    for (std::size_t i = 0; i < best.size(); i++) {
+        result.push_back(best[i].second);
+    }
+    return result;
 }
